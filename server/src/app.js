@@ -16,8 +16,9 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000')
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '10kb' }));
 
-// Registro simple de peticiones en consola.
+// Registro simple de peticiones en consola (se omite durante las pruebas).
 app.use((req, res, next) => {
+    if (process.env.NODE_ENV === 'test') return next();
     const start = Date.now();
     res.on('finish', () => {
         console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - start} ms)`);

@@ -24,6 +24,8 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
     "test": "react-scripts test",
+    "test:web": "react-scripts test --watchAll=false --verbose",
+    "test:api": "npm --prefix server test",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
