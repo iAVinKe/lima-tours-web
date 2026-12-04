@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { createReservation } from '../firebase/firestore';
+import { createReservation } from '../services/api';
 import { packagesData, getPackagePrice } from '../utils/packageData';
 import '../css/login.css';
 import Navigation from '../components/Navigation';
@@ -66,23 +66,15 @@ const Reservation = () => {
         setLoading(true);
 
         try {
-            // Obtener info del paquete seleccionado
-            const packageInfo = packagesData.find(pkg => pkg.id === selectedPackage);
-
-            // Crear objeto de reserva
+            // Datos de la reserva: el usuario, el precio y el estado
+            // los determina la API (server/), no el navegador.
             const reservationData = {
-                userId: currentUser.uid,
-                userEmail: currentUser.email,
                 packageId: selectedPackage,
-                packageName: packageInfo.title,
                 date: date,
-                numberOfPeople: numberOfPeople,
-                pricePerPerson: packageInfo.price,
-                totalPrice: totalPrice,
-                status: 'confirmed'
+                numberOfPeople: numberOfPeople
             };
 
-            // Guardar en Firestore
+            // Enviar a la API
             const result = await createReservation(reservationData);
 
             if (result.success) {

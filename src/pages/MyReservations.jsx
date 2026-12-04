@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getUserReservations, updateReservation } from '../firebase/firestore';
+import { getUserReservations, cancelReservation } from '../services/api';
 import Navigation from '../components/Navigation';
 import '../css/my-reservations.css';
 
@@ -15,7 +15,7 @@ const MyReservations = () => {
         const fetchReservations = async () => {
             // Si hay usuario logueado, cargar sus reservas
             if (currentUser) {
-                const result = await getUserReservations(currentUser.uid);
+                const result = await getUserReservations();
                 if (result.success) {
                     setReservations(result.reservations);
                 } else {
@@ -43,7 +43,7 @@ const MyReservations = () => {
         const confirmCancel = window.confirm('¿Estás seguro de que deseas cancelar esta reserva?');
 
         if (confirmCancel) {
-            const result = await updateReservation(reservationId, { status: 'cancelled' });
+            const result = await cancelReservation(reservationId);
 
             if (result.success) {
                 alert('Reserva cancelada exitosamente');

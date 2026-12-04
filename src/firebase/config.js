@@ -1,6 +1,5 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
 
 // Configuración de Firebase desde variables de entorno
 const firebaseConfig = {
@@ -15,8 +14,8 @@ const firebaseConfig = {
 // Inicializar Firebase
 const app = initializeApp(firebaseConfig);
 
-// Servicios de Firebase
+// Servicios de Firebase (el frontend solo usa Auth;
+// los datos se leen y escriben a través de la API en server/)
 export const auth = getAuth(app);
-export const db = getFirestore(app);
 
 export default app;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerUser } from '../firebase/auth';
-import { createUserProfile } from '../firebase/firestore';
+import { createUserProfile } from '../services/api';
 import Navigation from '../components/Navigation';
 import '../css/login.css';
 
@@ -43,13 +43,11 @@ const Register = () => {
             const result = await registerUser(email, password);
 
             if (result.success) {
-                // 2. Guardar datos adicionales en Firestore
-                const profileResult = await createUserProfile(result.user.uid, {
+                // 2. Guardar datos adicionales mediante la API
+                const profileResult = await createUserProfile({
                     name,
                     apellido,
-                    email,
-                    dni,
-                    fullName: `${name} ${apellido}`
+                    dni
                 });
 
                 if (profileResult.success) {
