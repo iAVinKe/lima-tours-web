@@ -17,6 +17,9 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "server": "npm --prefix server run dev",
+    "dev": "concurrently -n web,api -c cyan,magenta \"npm start\" \"npm run server\"",
+    "install:all": "npm install && npm install --prefix server",
     "build": "react-scripts build",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
@@ -42,6 +45,7 @@
     ]
   },
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "gh-pages": "^6.3.0"
   }
 }
