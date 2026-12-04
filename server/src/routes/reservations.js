@@ -12,6 +12,17 @@ router.use(requireAuth);
 // Fecha de hoy en Lima, formato YYYY-MM-DD.
 const todayInLima = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
 
+// Verifica que la fecha exista en el calendario (rechaza p. ej. 2027-02-31,
+// que JavaScript convertiría silenciosamente en 2027-03-03).
+const isRealDate = (value) => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parsed = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
+// Los IDs de Firestore no pueden contener "/" ni otros separadores de ruta.
+const isValidId = (id) => /^[A-Za-z0-9_-]{1,128}$/.test(id);
+
 // GET /api/reservations -> reservas del usuario autenticado (más recientes primero)
 router.get('/', async (req, res) => {
     const snapshot = await reservations.where('userId', '==', req.user.uid).get();
@@ -31,7 +42,7 @@ router.post('/', async (req, res) => {
     if (!pkg) {
         return res.status(400).json({ error: 'El paquete seleccionado no existe.' });
     }
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+    if (!isRealDate(date)) {
         return res.status(400).json({ error: 'La fecha no es válida (formato AAAA-MM-DD).' });
     }
     if (date < todayInLima()) {
@@ -64,6 +75,9 @@ router.post('/', async (req, res) => {
 
 // PATCH /api/reservations/:id/cancel -> cancela una reserva propia
 router.patch('/:id/cancel', async (req, res) => {
+    if (!isValidId(req.params.id)) {
+        return res.status(404).json({ error: 'Reserva no encontrada.' });
+    }
     const docRef = reservations.doc(req.params.id);
     const snapshot = await docRef.get();
 
